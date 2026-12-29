@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartQueue | Hospital Queue Management</title>
+<style>
+:root{--navy:#123d52;--teal:#087f8c;--mint:#e8f6f4;--bg:#f4f7fa;--ink:#183243;--muted:#667987;--line:#e1e9ee;--white:#fff;--green:#16845b;--amber:#a7660a}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(120deg,#123d52,#087f8c);color:white;padding:24px max(20px,calc((100% - 1120px)/2));}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{display:flex;gap:12px;align-items:center}.logo{width:44px;height:44px;border-radius:13px;background:#ffffff22;display:grid;place-items:center;font-size:23px}.brand h1{font-size:20px;margin:0}.brand p{font-size:12px;margin:4px 0 0;color:#d5e9ee}
+.hero{padding:34px 0 16px}.hero h2{font-size:clamp(27px,4vw,40px);margin:0 0 8px}.hero p{margin:0;color:#d5e9ee;max-width:650px;line-height:1.55}
+.wrap{max-width:1120px;margin:0 auto;padding:24px 20px 50px}.tabs{display:flex;gap:8px;background:#e8eef2;padding:5px;border-radius:13px;width:max-content;max-width:100%;margin:0 auto 22px}.tab{border:0;padding:11px 18px;border-radius:9px;background:transparent;color:var(--muted);font-weight:700;cursor:pointer}.tab.active{background:white;color:var(--navy);box-shadow:0 2px 8px #18324312}
+.layout{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}.card{background:white;border:1px solid var(--line);border-radius:17px;padding:22px;box-shadow:0 5px 18px #18324308}.card h3{margin:0 0 5px;font-size:19px}.sub{color:var(--muted);font-size:13px;margin:0 0 20px;line-height:1.5}
+label{display:block;font-size:13px;font-weight:700;margin:13px 0 7px}input,select{width:100%;padding:12px 13px;border:1px solid #d7e1e7;border-radius:10px;background:#fff;color:var(--ink);font:inherit;outline:none}input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px #087f8c18}
+button.primary{background:var(--teal);color:white;border:0;border-radius:10px;padding:12px 16px;font-weight:700;cursor:pointer;width:100%;margin-top:17px}button.primary:hover{background:#066c77}button.secondary{background:#fff;color:var(--navy);border:1px solid var(--line);border-radius:10px;padding:11px 14px;font-weight:700;cursor:pointer}button.secondary:hover{background:#f4f7fa}
+.ticket{background:linear-gradient(145deg,#e8f6f4,#f4fbfa);border:1px solid #cde9e5;border-radius:14px;padding:19px;margin-top:16px}.eyebrow{font-size:11px;letter-spacing:1px;font-weight:800;color:var(--muted)}.token{font-size:38px;font-weight:800;color:var(--teal);margin:5px 0}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:13px}.stat{background:white;border:1px solid var(--line);border-radius:11px;padding:13px}.stat strong{display:block;font-size:23px;margin-top:5px}.stat span{font-size:12px;color:var(--muted)}
+.notice{padding:12px;border-radius:10px;background:#fff7e9;color:#80520d;font-size:13px;line-height:1.5;margin-top:13px}.notice.ok{background:#eaf7f0;color:#176344}
+.metric-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}.metric{background:#f7fafb;border:1px solid var(--line);padding:14px;border-radius:12px}.metric strong{display:block;font-size:25px}.metric span{font-size:12px;color:var(--muted)}
+.queue-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}.queue-row:last-child{border:0}.pill{font-size:11px;font-weight:700;background:#eaf7f0;color:#176344;border-radius:20px;padding:5px 9px;white-space:nowrap}
+.progress{height:9px;background:#e8eef2;border-radius:20px;overflow:hidden;margin:10px 0}.progress div{height:100%;background:var(--teal);width:0;border-radius:20px;transition:width .3s}
+.section-title{font-size:15px;font-weight:800;margin:20px 0 8px}.hidden{display:none!important}.footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px;line-height:1.6}
+.patient-list{max-height:260px;overflow:auto}
+.staff-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;background:white;border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:16px;font-size:14px}
+.link-btn{background:none;border:0;color:var(--teal);font:inherit;font-weight:700;cursor:pointer;padding:0}.link-btn:hover{text-decoration:underline}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.metric-grid{grid-template-columns:repeat(2,1fr)}header{padding:20px}.hero{padding-top:25px}.wrap{padding:18px 14px 35px}.card{padding:18px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><div class="brand"><div class="logo">🏥</div><div><h1>SmartQueue</h1><p>Government Hospital Queue Management</p></div></div><div style="font-size:12px;color:#d5e9ee">HACKATHON PROTOTYPE</div></div>
+ <div class="hero"><h2>Less Waiting. Better Care.</h2><p>A simple digital queue experience that helps patients track their turn and helps hospital teams manage patient flow.</p></div>
+</header>
+<main class="wrap">
+ <div class="tabs" role="tablist"><button class="tab active" id="patientTab" role="tab" onclick="showView('patient')">👤 Patient</button><button class="tab" id="staffTab" role="tab" onclick="showView('staff')">🩺 Staff dashboard</button></div>
+
+ <section id="patientView" class="layout">
+  <div class="card">
+   <h3>Get your OPD token</h3><p class="sub">Register for a department and receive a queue token. You can wait nearby instead of standing in line.</p>
+   <label for="patientName">Patient name</label><input id="patientName" placeholder="Enter your name" autocomplete="name">
+   <label for="department">Choose department</label><select id="department"><option>General Medicine</option><option>Cardiology</option><option>Orthopaedics</option><option>Paediatrics</option><option>Dermatology</option></select>
+   <label for="phone">Mobile number</label><input id="phone" type="tel" inputmode="numeric" maxlength="10" placeholder="Enter 10-digit mobile number" autocomplete="tel">
+   <button class="primary" onclick="registerPatient()">Generate my token</button>
+   <div id="registerMessage" class="notice hidden"></div>
+  </div>
+  <div class="card">
+   <h3>Your queue status</h3><p class="sub">Your ticket and estimated waiting time will appear here after registration.</p>
+   <div id="emptyTicket" class="notice">No active token yet. Register to see your queue position.</div>
+   <div id="ticket" class="ticket hidden">
+    <div class="eyebrow">YOUR TOKEN NUMBER</div><div class="token" id="tokenNumber">—</div><div id="ticketDepartment" style="font-weight:700">—</div>
+    <div class="stats"><div class="stat"><span>Now serving</span><strong id="nowServing">—</strong></div><div class="stat"><span>People ahead</span><strong id="ahead">0</strong></div><div class="stat"><span>Estimated wait</span><strong id="waitTime">0 min</strong></div><div class="stat"><span>Queue status</span><strong id="queueStatus" style="font-size:16px">Waiting</strong></div></div>
+    <div id="patientAlert" class="notice" style="margin-top:14px">You'll be notified when your turn is approaching. Keep your token ready.</div>
+    <button class="secondary" style="width:100%;margin-top:12px" onclick="clearTicket()">Finish / clear demo ticket</button>
+   </div>
+   <div class="section-title">Hospital services</div>
+   <div class="queue-row"><span>🧪 Laboratory</span><span class="pill">Queue coordination</span></div>
+   <div class="queue-row"><span>💊 Pharmacy</span><span class="pill">Queue coordination</span></div>
+  </div>
+ </section>
+
+ <section id="staffView" class="hidden">
+  <div id="staffAuth" class="card" style="max-width:440px;margin:0 auto">
+   <h3 id="authTitle">Staff login</h3><p id="authSub" class="sub">Only registered hospital staff can open the dashboard.</p>
+   <label for="authUser">Username</label><input id="authUser" autocomplete="username" maxlength="20" placeholder="e.g. nurse.priya">
+   <label for="authPass">Password</label><input id="authPass" type="password" autocomplete="current-password" placeholder="Enter your password">
+   <div id="authRegisterFields" class="hidden">
+    <label for="authPass2">Confirm password</label><input id="authPass2" type="password" autocomplete="new-password" placeholder="Re-enter your password">
+    <label for="authCode">Staff access code</label><input id="authCode" type="password" autocomplete="off" placeholder="Provided by hospital admin">
+   </div>
+   <button class="primary" id="authSubmit" onclick="submitAuth()">Log in</button>
+   <div id="authMessage" class="notice hidden"></div>
+   <p class="sub" style="text-align:center;margin:16px 0 0"><span id="authToggleText">New staff member?</span> <button class="link-btn" id="authToggleBtn" onclick="toggleAuthMode()">Create an account</button></p>
+  </div>
+  <div id="staffBar" class="staff-bar hidden"><span>🩺 Signed in as <strong id="staffUserLabel"></strong></span><button class="secondary" onclick="logoutStaff()">Log out</button></div>
+  <div id="staffDashboard" class="layout hidden">
+   <div class="card">
+    <h3>Hospital staff dashboard</h3><p class="sub">Demo controls for managing the department queue.</p>
+    <label for="staffDepartment">Department</label><select id="staffDepartment" onchange="renderAll()"><option>General Medicine</option><option>Cardiology</option><option>Orthopaedics</option><option>Paediatrics</option><option>Dermatology</option></select>
+    <div class="metric-grid"><div class="metric"><strong id="waitingCount">0</strong><span>Waiting patients</span></div><div class="metric"><strong id="servingCount">—</strong><span>Now serving</span></div><div class="metric"><strong id="completedCount">0</strong><span>Completed today</span></div></div>
+    <div class="section-title">Current queue</div><div class="queue-row"><span>Next patient</span><strong id="nextPatient">—</strong></div><div class="queue-row"><span>Average consultation</span><strong>~5 minutes</strong></div>
+    <div class="section-title">Active patients in this department</div><div id="staffPatientList" class="patient-list notice">No patients registered yet.</div>
+    <button class="primary" onclick="callNext()">📣 Call next patient</button>
+    <div id="staffMessage" class="notice ok">Queue is ready. Use "Call next patient" to move the queue forward.</div>
+   </div>
+   <div class="card">
+    <h3>Department overview</h3><p class="sub">Illustrative data for the prototype.</p>
+    <div class="section-title">Queue load</div><div style="display:flex;justify-content:space-between;font-size:13px"><span>Current waiting list</span><strong id="loadLabel">0 patients</strong></div><div class="progress"><div id="loadBar"></div></div>
+    <div class="section-title">Patient journey</div>
+    <div class="queue-row"><span>1. Registration</span><span class="pill">Token generated</span></div>
+    <div class="queue-row"><span>2. Doctor consultation</span><span class="pill">Queue managed</span></div>
+    <div class="queue-row"><span>3. Laboratory</span><span class="pill">Next service</span></div>
+    <div class="queue-row"><span>4. Pharmacy</span><span class="pill">Next service</span></div>
+    <div class="notice">Urgent cases must be assessed and prioritized by qualified hospital staff. This demo does not perform clinical triage.</div>
+   </div>
+  </div>
+ </section>
+ <div class="footer">SmartQueue • Student hackathon prototype • Sample data only<br>Data is saved in this browser only. Not connected to a real hospital, appointment system, or SMS gateway.</div>
+</main>
+<script>
+const STORAGE_KEY = 'smartqueue_demo_v2';
+const ACTIVE_KEY = 'smartqueue_active_token_v2';
+const AVG_CONSULT_MIN = 5;
+const DEPARTMENTS = ['General Medicine', 'Cardiology', 'Orthopaedics', 'Paediatrics', 'Dermatology'];
+
+let state = loadState();
+let activeToken = loadActive();
+
+/* ---------- storage ---------- */
+function seedState() {
+  const s = { lastToken: 127, patients: [], serving: {} };
+  DEPARTMENTS.forEach(d => { s.serving[d] = null; });
+  const seeds = { 'General Medicine': 5, 'Cardiology': 3, 'Orthopaedics': 3, 'Paediatrics': 4, 'Dermatology': 2 };
+  const maxRounds = Math.max(...Object.values(seeds));
+  for (let i = 0; i < maxRounds; i++) {
+    DEPARTMENTS.forEach(d => {
+      if (i < seeds[d]) {
+        s.lastToken += 1;
+        s.patients.push({ name: 'Demo patient', phone: '—', department: d, token: s.lastToken, status: 'Waiting' });
+      }
+    });
+  }
+  return s;
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.patients) && typeof parsed.lastToken === 'number' && parsed.serving) {
+        return parsed;
+      }
+    }
+  } catch (e) { /* storage unavailable or corrupted: fall back to fresh data */ }
+  return seedState();
+}
+
+function loadActive() {
+  try {
+    const raw = localStorage.getItem(ACTIVE_KEY);
+    return raw ? Number(raw) : null;
+  } catch (e) { return null; }
+}
+
+function saveAll() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    if (activeToken === null) localStorage.removeItem(ACTIVE_KEY);
+    else localStorage.setItem(ACTIVE_KEY, String(activeToken));
+  } catch (e) { /* ignore: demo keeps working in memory */ }
+}
+
+/* ---------- helpers ---------- */
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function findPatient(token) { return state.patients.find(p => p.token === token) || null; }
+function waitingIn(dept) { return state.patients.filter(p => p.department === dept && p.status === 'Waiting'); }
+
+/* ---------- navigation ---------- */
+function showView(view) {
+  document.getElementById('patientView').classList.toggle('hidden', view !== 'patient');
+  document.getElementById('staffView').classList.toggle('hidden', view !== 'staff');
+  document.getElementById('patientTab').classList.toggle('active', view === 'patient');
+  document.getElementById('staffTab').classList.toggle('active', view === 'staff');
+  if (view === 'staff') renderStaffGate();
+}
+
+/* ---------- patient actions ---------- */
+function showRegisterMessage(text, ok) {
+  const m = document.getElementById('registerMessage');
+  m.textContent = text;
+  m.classList.remove('hidden');
+  m.classList.toggle('ok', !!ok);
+}
+
+function registerPatient() {
+  const name = document.getElementById('patientName').value.trim();
+  const phone = document.getElementById('phone').value.trim();
+  const department = document.getElementById('department').value;
+
+  if (!name) { showRegisterMessage('Please enter the patient name to continue.', false); return; }
+  if (!/^[0-9]{10}$/.test(phone)) { showRegisterMessage('Please enter a valid 10-digit mobile number to continue.', false); return; }
+
+  const existing = activeToken !== null ? findPatient(activeToken) : null;
+  if (existing && (existing.status === 'Waiting' || existing.status === 'Called')) {
+    showRegisterMessage('You already have an active token (OPD-' + existing.token + '). Please finish or clear it before registering again.', false);
+    return;
+  }
+
+  state.lastToken += 1;
+  const patient = { name, phone, department, token: state.lastToken, status: 'Waiting' };
+  state.patients.push(patient);
+  activeToken = patient.token;
+  saveAll();
+
+  document.getElementById('patientName').value = '';
+  document.getElementById('phone').value = '';
+  showRegisterMessage('Token generated successfully! Your token number is OPD-' + patient.token + '. Please keep it ready.', true);
+  renderAll();
+}
+
+function clearTicket() {
+  const me = activeToken !== null ? findPatient(activeToken) : null;
+  if (me && me.status === 'Waiting') {
+    // cancelling a waiting token removes it so it doesn't block the staff queue
+    state.patients = state.patients.filter(p => p.token !== me.token);
+  }
+  activeToken = null;
+  saveAll();
+  document.getElementById('registerMessage').classList.add('hidden');
+  renderAll();
+}
+
+/* ---------- staff actions ---------- */
+function callNext() {
+  if (!staffUser) { renderStaffGate(); return; }
+  const dept = document.getElementById('staffDepartment').value;
+  const msg = document.getElementById('staffMessage');
+
+  const current = state.patients.find(p => p.department === dept && p.status === 'Called');
+  if (current) current.status = 'Completed';
+
+  const next = waitingIn(dept)[0];
+  if (!next) {
+    saveAll();
+    renderAll();
+    msg.textContent = current
+      ? 'Consultation for OPD-' + current.token + ' marked complete. No more patients are waiting in ' + dept + '.'
+      : 'No patients are currently waiting in ' + dept + '.';
+    return;
+  }
+
+  next.status = 'Called';
+  state.serving[dept] = next.token;
+  saveAll();
+  renderAll();
+  msg.textContent = 'Token OPD-' + next.token + ' has been called in ' + dept + '. The patient notification is shown in this browser demo.';
+}
+
+/* ---------- rendering ---------- */
+function renderPatientView() {
+  const me = activeToken !== null ? findPatient(activeToken) : null;
+  if (!me) {
+    if (activeToken !== null) { activeToken = null; saveAll(); }
+    document.getElementById('ticket').classList.add('hidden');
+    document.getElementById('emptyTicket').classList.remove('hidden');
+    return;
+  }
+
+  document.getElementById('emptyTicket').classList.add('hidden');
+  document.getElementById('ticket').classList.remove('hidden');
+  document.getElementById('tokenNumber').textContent = 'OPD-' + me.token;
+  document.getElementById('ticketDepartment').textContent = me.department;
+
+  const servingToken = state.serving[me.department];
+  document.getElementById('nowServing').textContent = servingToken ? servingToken : '—';
+
+  const ahead = me.status === 'Waiting' ? waitingIn(me.department).filter(p => p.token < me.token).length : 0;
+  const alertBox = document.getElementById('patientAlert');
+  let status, alertText, alertOk = false;
+
+  if (me.status === 'Called') {
+    status = 'Your turn';
+    alertText = 'Your token OPD-' + me.token + ' has been called. Please proceed to the doctor’s consultation room.';
+    alertOk = true;
+  } else if (me.status === 'Completed') {
+    status = 'Completed';
+    alertText = 'Your consultation is marked complete. Thank you! You can clear this ticket.';
+    alertOk = true;
+  } else if (ahead === 0) {
+    status = 'Next in line';
+    alertText = 'You are next! Please stay close to the consultation room with your token ready.';
+  } else if (ahead <= 2) {
+    status = 'Almost your turn';
+    alertText = 'Your turn is approaching. Please move near the consultation room.';
+  } else {
+    status = 'Waiting';
+    alertText = 'You’ll be notified when your turn is approaching. Keep your token ready.';
+  }
+
+  document.getElementById('ahead').textContent = ahead;
+  document.getElementById('waitTime').textContent = me.status === 'Waiting' ? (ahead * AVG_CONSULT_MIN) + ' min' : '—';
+  document.getElementById('queueStatus').textContent = status;
+  alertBox.className = alertOk ? 'notice ok' : 'notice';
+  alertBox.textContent = alertText;
+}
+
+function renderStaffView() {
+  const dept = document.getElementById('staffDepartment').value;
+  const inDept = state.patients.filter(p => p.department === dept);
+  const waiting = inDept.filter(p => p.status === 'Waiting');
+  const completed = inDept.filter(p => p.status === 'Completed').length;
+  const servingToken = state.serving[dept];
+
+  document.getElementById('waitingCount').textContent = waiting.length;
+  document.getElementById('servingCount').textContent = servingToken ? servingToken : '—';
+  document.getElementById('completedCount').textContent = completed;
+  document.getElementById('nextPatient').textContent = waiting.length ? 'OPD-' + waiting[0].token : '—';
+  document.getElementById('loadLabel').textContent = waiting.length + (waiting.length === 1 ? ' patient' : ' patients');
+  document.getElementById('loadBar').style.width = Math.min(100, waiting.length / 20 * 100) + '%';
+
+  const list = document.getElementById('staffPatientList');
+  const active = inDept.filter(p => p.status !== 'Completed');
+  if (active.length === 0) {
+    list.textContent = 'No active patients in ' + dept + '.';
+    return;
+  }
+  list.innerHTML = active.map(p =>
+    '<div class="queue-row"><span><strong>' + escapeHTML(p.name) + '</strong><br><small>' +
+    escapeHTML(p.phone) + '</small></span><span style="text-align:right"><strong>OPD-' + p.token +
+    '</strong><br><small>' + escapeHTML(p.status) + '</small></span></div>'
+  ).join('');
+}
+
+function renderAll() {
+  renderPatientView();
+  renderStaffView();
+}
+
+/* ---------- staff authentication (demo only) ---------- */
+const ACCOUNTS_KEY = 'smartqueue_staff_accounts_v1';
+const SESSION_KEY = 'smartqueue_staff_session_v1';
+const STAFF_INVITE_CODE = 'HOSPITAL2026'; // change this before your demo
+const MAX_ATTEMPTS = 5;
+const LOCK_SECONDS = 30;
+
+let authMode = 'login';
+let failedAttempts = 0;
+let lockUntil = 0;
+let staffUser = loadSession();
+
+function loadAccounts() {
+  try {
+    const raw = localStorage.getItem(ACCOUNTS_KEY);
+    const parsed = raw ? JSON.parse(raw) : null;
+    if (parsed && Array.isArray(parsed.users)) return parsed;
+  } catch (e) { /* ignore */ }
+  return { users: [] };
+}
+function saveAccounts(accounts) {
+  try { localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts)); return true; } catch (e) { return false; }
+}
+function loadSession() {
+  try { return sessionStorage.getItem(SESSION_KEY); } catch (e) { return null; }
+}
+function saveSession() {
+  try {
+    if (staffUser) sessionStorage.setItem(SESSION_KEY, staffUser);
+    else sessionStorage.removeItem(SESSION_KEY);
+  } catch (e) { /* ignore */ }
+}
+
+function toHex(bytes) { return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join(''); }
+function randomSalt() {
+  const bytes = new Uint8Array(16);
+  if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(bytes);
+  else for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+  return toHex(bytes);
+}
+function weakHash(text) {
+  let h = 5381;
+  for (let i = 0; i < text.length; i++) h = ((h << 5) + h + text.charCodeAt(i)) | 0;
+  return 'weak-' + (h >>> 0).toString(16);
+}
+// SHA-256 when the browser allows it (https, localhost, file); simple fallback otherwise
+async function hashPassword(password, salt, forceWeak) {
+  const text = salt + ':' + password;
+  if (!forceWeak && window.crypto && crypto.subtle) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+    return toHex(new Uint8Array(buf));
+  }
+  return weakHash(text);
+}
+
+function showAuthMessage(text, ok) {
+  const m = document.getElementById('authMessage');
+  m.textContent = text;
+  m.classList.remove('hidden');
+  m.classList.toggle('ok', !!ok);
+}
+
+function setAuthMode(mode) {
+  authMode = mode;
+  const reg = mode === 'register';
+  document.getElementById('authTitle').textContent = reg ? 'Create staff account' : 'Staff login';
+  document.getElementById('authSub').textContent = reg
+    ? 'Register with the staff access code given by your hospital admin.'
+    : 'Only registered hospital staff can open the dashboard.';
+  document.getElementById('authRegisterFields').classList.toggle('hidden', !reg);
+  document.getElementById('authSubmit').textContent = reg ? 'Create account' : 'Log in';
+  document.getElementById('authToggleText').textContent = reg ? 'Already registered?' : 'New staff member?';
+  document.getElementById('authToggleBtn').textContent = reg ? 'Log in' : 'Create an account';
+  document.getElementById('authPass').autocomplete = reg ? 'new-password' : 'current-password';
+  document.getElementById('authMessage').classList.add('hidden');
+}
+function toggleAuthMode() { setAuthMode(authMode === 'login' ? 'register' : 'login'); }
+
+function registerFailure() {
+  failedAttempts += 1;
+  if (failedAttempts >= MAX_ATTEMPTS) {
+    lockUntil = Date.now() + LOCK_SECONDS * 1000;
+    failedAttempts = 0;
+  }
+}
+
+async function submitAuth() {
+  const username = document.getElementById('authUser').value.trim().toLowerCase();
+  const password = document.getElementById('authPass').value;
+
+  if (Date.now() < lockUntil) {
+    showAuthMessage('Too many failed attempts. Try again in ' + Math.ceil((lockUntil - Date.now()) / 1000) + ' seconds.', false);
+    return;
+  }
+  if (!/^[a-z0-9_.-]{3,20}$/.test(username)) {
+    showAuthMessage('Username must be 3–20 characters: letters, numbers, dot, dash or underscore.', false);
+    return;
+  }
+  if (authMode === 'register') await registerStaff(username, password);
+  else await loginStaff(username, password);
+}
+
+async function registerStaff(username, password) {
+  const confirmPw = document.getElementById('authPass2').value;
+  const code = document.getElementById('authCode').value;
+
+  if (password.length < 6) { showAuthMessage('Password must be at least 6 characters.', false); return; }
+  if (password !== confirmPw) { showAuthMessage('Passwords do not match.', false); return; }
+  if (code !== STAFF_INVITE_CODE) {
+    registerFailure();
+    showAuthMessage('Invalid staff access code.', false);
+    return;
+  }
+  const accounts = loadAccounts();
+  if (accounts.users.some(u => u.username === username)) {
+    showAuthMessage('That username is already taken. Please choose another or log in.', false);
+    return;
+  }
+  const salt = randomSalt();
+  const hash = await hashPassword(password, salt, false);
+  accounts.users.push({ username, salt, hash });
+  if (!saveAccounts(accounts)) { showAuthMessage('Could not save the account in this browser (storage is blocked).', false); return; }
+  enterStaff(username);
+}
+
+async function loginStaff(username, password) {
+  const accounts = loadAccounts();
+  const user = accounts.users.find(u => u.username === username);
+  let valid = false;
+  if (user) {
+    const weak = String(user.hash).startsWith('weak-');
+    if (weak || (window.crypto && crypto.subtle)) {
+      valid = (await hashPassword(password, user.salt, weak)) === user.hash;
+    }
+  }
+  if (!valid) {
+    registerFailure();
+    showAuthMessage('Incorrect username or password.', false);
+    return;
+  }
+  failedAttempts = 0;
+  enterStaff(username);
+}
+
+function enterStaff(username) {
+  staffUser = username;
+  saveSession();
+  ['authUser', 'authPass', 'authPass2', 'authCode'].forEach(id => { document.getElementById(id).value = ''; });
+  document.getElementById('authMessage').classList.add('hidden');
+  renderStaffGate();
+}
+
+function logoutStaff() {
+  staffUser = null;
+  saveSession();
+  renderStaffGate();
+}
+
+function renderStaffGate() {
+  const accounts = loadAccounts();
+  if (staffUser && !accounts.users.some(u => u.username === staffUser)) {
+    staffUser = null;
+    saveSession();
+  }
+  const loggedIn = !!staffUser;
+  document.getElementById('staffAuth').classList.toggle('hidden', loggedIn);
+  document.getElementById('staffBar').classList.toggle('hidden', !loggedIn);
+  document.getElementById('staffDashboard').classList.toggle('hidden', !loggedIn);
+  if (loggedIn) {
+    document.getElementById('staffUserLabel').textContent = staffUser;
+    renderStaffView();
+  } else {
+    setAuthMode(accounts.users.length === 0 ? 'register' : authMode);
+  }
+}
+
+/* ---------- init ---------- */
+['authUser', 'authPass', 'authPass2', 'authCode'].forEach(id => {
+  document.getElementById(id).addEventListener('keydown', e => { if (e.key === 'Enter') submitAuth(); });
+});
+
+document.getElementById('phone').addEventListener('input', function () {
+  this.value = this.value.replace(/\D/g, '').slice(0, 10);
+});
+
+// keep Patient and Staff views in sync across tabs of the same browser
+window.addEventListener('storage', e => {
+  if (e.key === STORAGE_KEY || e.key === ACTIVE_KEY) {
+    state = loadState();
+    activeToken = loadActive();
+    renderAll();
+  }
+});
+
+renderAll();
+renderStaffGate();
+</script>
+</body>
+</html>
